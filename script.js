@@ -94,7 +94,7 @@ function updateArrows(container,leftArrow,rightArrow) {
 }
 
 
-let url = `https://api.watchmode.com/v1/list-titles/?apiKey=${API_KEY}&types=movie`;
+let url = `https://api.watchmode.com/v1/list-titles/?types=movie`;
 
 const trendingMovieCatch = localStorage.getItem("trendingMovie");
 
@@ -104,8 +104,20 @@ const trendingMovieCatch = localStorage.getItem("trendingMovie");
 const CACHE_TIME = 30 * 24 * 60 * 60 * 1000;
 
 // Common API function
+
 async function fetchMovies(url) {
-    const response = await fetch(url);
+    const watchmodeUrl = new URL(url);
+
+    const path = watchmodeUrl.pathname;
+    const params = new URLSearchParams(watchmodeUrl.search);
+
+    // API key browser se remove
+    params.delete("apiKey");
+
+    const proxyUrl =
+        `/api/watchmode?path=${encodeURIComponent(path)}&${params.toString()}`;
+
+    const response = await fetch(proxyUrl);
 
     if (!response.ok) {
         throw new Error(`API Error: ${response.status}`);
@@ -113,6 +125,7 @@ async function fetchMovies(url) {
 
     return response.json();
 }
+
 
 async function getMovieDetails(movie) {
     const cacheKey = `movieDetails_${movie.id}`;
@@ -128,7 +141,7 @@ async function getMovieDetails(movie) {
     }
 
     const detailUrl =
-        `https://api.watchmode.com/v1/title/${movie.id}/details/?apiKey=${API_KEY}`;
+        `https://api.watchmode.com/v1/title/${movie.id}/details/`;
 
     try {
         const details = await fetchMovies(detailUrl);
@@ -191,13 +204,13 @@ async function loadMovies(cacheKey, url, container, start = 0) {
 
 // Trending movies
  url =
-    `https://api.watchmode.com/v1/list-titles/?apiKey=${API_KEY}&types=movie`;
+    `https://api.watchmode.com/v1/list-titles/?types=movie`;
 
 loadMovies("trendingMovie_v3", url, trendingMovie, 0);
 
 // Latest movies
 const latestUrl =
-    `https://api.watchmode.com/v1/list-titles/?apiKey=${API_KEY}&types=movie&release_date_start=20260101&release_date_end=20261218&sort_by=release_date_desc`;
+    `https://api.watchmode.com/v1/list-titles/?types=movie&release_date_start=20260101&release_date_end=20261218&sort_by=release_date_desc`;
 
 loadMovies(
     "latestMovie_v3",
@@ -240,7 +253,7 @@ async function searchMovies() {
     }
 
     const searchUrl =
-        `https://api.watchmode.com/v1/search/?apiKey=${API_KEY}&search_field=name&search_value=${encodeURIComponent(searchValue)}&types=movie`;
+        `https://api.watchmode.com/v1/search/?search_field=name&search_value=${encodeURIComponent(searchValue)}&types=movie`;
 
     try {
         const data = await fetchMovies(searchUrl);
@@ -352,7 +365,7 @@ async function showMovieDetails(movie) {
 
     try {
         const detailUrl =
-            `https://api.watchmode.com/v1/title/${movie.id}/details/?apiKey=${API_KEY}`;
+            `https://api.watchmode.com/v1/title/${movie.id}/details/`;
 
         const data = await fetchMovies(detailUrl);
 
